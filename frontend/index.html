@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shaik's Products</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Shaik's Products</h1>
+    <div>
+      <a id="admin-link" href="admin.html" hidden>Admin</a>
+      <button id="orders-btn">My orders</button>
+      <button id="auth-btn">Log in</button>
+      <button id="cart-btn">Cart (<span id="cart-count">0</span>)</button>
+    </div>
+  </header>
+
+  <main>
+    <input id="search" class="search" type="search" placeholder="Search products...">
+    <select id="category" class="search"><option value="">All categories</option></select>
+    <section id="products" class="grid" aria-live="polite"></section>
+  </main>
+<aside id="auth" hidden>
+  <h2>Account</h2>
+  <form id="auth-form">
+    <input name="name" placeholder="Full name (for signup only)">
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="Password (min 6 characters)" required>
+    <button type="submit">Log in</button>
+    <button type="button" id="signup-btn">Create account</button>
+  </form>
+  <p id="auth-message" role="status"></p>
+</aside>
+<aside id="orders" hidden>
+  <h2>My orders</h2>
+  <ul id="orders-list"></ul>
+</aside>
+  <aside id="cart" hidden>
+    <h2>Your cart</h2>
+    <ul id="cart-items"></ul>
+    <p class="total">Total: $<span id="cart-total">0.00</span></p>
+    <form id="checkout">
+      <input name="name" placeholder="Full name" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <button type="submit">Place order</button>
+    </form>
+    <p id="message" role="status"></p>
+  </aside>
+
+  <script src="app.js?v=5"></script>
+</body>
+</html>
