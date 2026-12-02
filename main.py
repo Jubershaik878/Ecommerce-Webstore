@@ -1,3 +1,4 @@
+import os
 import jwt
 from datetime import datetime, timedelta, timezone
 import bcrypt
@@ -7,7 +8,16 @@ from pydantic import BaseModel, Field
 from sqlalchemy import Float, ForeignKey, Integer, String, create_engine, inspect, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-engine = create_engine("sqlite:///shop.db", connect_args={"check_same_thread": False})
+DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///shop.db")
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg2://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
+
+if DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+else:
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 
 class Base(DeclarativeBase):    
@@ -87,8 +97,8 @@ def seed():
 
 seed()
 
-SECRET_KEY = "change-this-to-any-long-random-text-123"
-ADMIN_EMAIL = "sam@gmail.com"
+SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-key-change-in-production")
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "sam@gmail.com")
 app = FastAPI(title="Shop API")
 def get_current_user(authorization: str = Header(default=""), db: Session = Depends(get_db)):
     if not authorization.startswith("Bearer "):
@@ -145,7 +155,7 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
 
 
 @app.post("/api/products", status_code=201)
-def create_product(data: ProductIn, db: Session = Depends(get_db), admin: User = Depends(get_admin_user)):
+def create_product(data: ProductIn, db: Session = Depends(get_db), F: User = Depends(get_admin_user)):
     p = Product(**data.model_dump())
     db.add(p)
     db.commit()
